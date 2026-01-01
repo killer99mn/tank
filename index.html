@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tank Shooter — killermn99</title>
+  <style>
+    body {
+      margin:0; font-family:"Segoe UI", Tahoma, sans-serif;
+      background:url('https://wallpapercave.com/wp/wp7420550.jpg') no-repeat center center fixed;
+      background-size:cover; color:#eee;
+    }
+    header {
+      background:rgba(0,0,0,0.7); padding:15px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    nav button {
+      margin:0 8px; padding:16px 24px;
+      border-radius:12px; border:none; cursor:pointer;
+      font-size:20px; font-weight:bold;
+      background:linear-gradient(90deg,#7c9aff,#ff7ca8,#ffd47f);
+      color:#fff; transition:.3s;
+    }
+    nav button:hover { transform:scale(1.1); box-shadow:0 0 20px #fff; }
+    .panel {display:none; padding:20px; background:rgba(0,0,0,0.6); border-radius:12px; margin:20px;}
+    #panel-menu {display:block;}
+    canvas {background:rgba(0,0,0,0.7); display:block; margin:auto; border:3px solid #fff;}
+    .hud {position:absolute; top:10px; left:10px; display:flex; gap:12px;}
+    .tag {padding:6px 10px; border-radius:8px; font-weight:bold; background:rgba(0,0,0,0.6);}
+  </style>
+</head>
+<body>
+  <header>
+    <div><b style="font-size:24px;color:#fff;text-shadow:0 0 15px #7c9aff;">killermn99 • Tank Shooter</b></div>
+    <nav>
+      <button onclick="showPanel('menu')">منو</button>
+      <button onclick="startSP()">تک‌نفره</button>
+      <button onclick="startTP()">دونفره</button>
+      <button onclick="showPanel('settings')">تنظیمات</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="panel-menu" class="panel">
+      <h2>منوی اصلی</h2>
+      <p>یک بازی شوتر تانکی با حالت‌های مختلف.</p>
+      <button onclick="startSP()">شروع تک‌نفره</button>
+      <button onclick="startTP()">شروع دونفره</button>
+    </section>
+
+    <section id="panel-game" class="panel">
+      <div style="position:relative;">
+        <canvas id="game" width="900" height="600"></canvas>
+        <div class="hud">
+          <div class="tag" id="ammoP1">Ammo P1: 5</div>
+          <div class="tag" id="ammoP2">Ammo P2: 5</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-settings" class="panel">
+      <h2>تنظیمات</h2>
+      <label>حالت کنترل:
+        <select id="controlMode">
+          <option value="default">پیش‌فرض (P1 دسته، P2 موس/کیبورد)</option>
+          <option value="dualGamepad">دو دسته</option>
+          <option value="keyboardOnly">فقط کیبورد/موس</option>
+        </select>
+      </label>
+      <button onclick="applySettings()">اعمال</button>
+    </section>
+  </main>
+
+  <script>
+    const panels={menu:document.getElementById('panel-menu'),game:document.getElementById('panel-game'),settings:document.getElementById('panel-settings')};
+    function showPanel(name){for(const k in panels) panels[k].style.display='none'; panels[name].style.display='block';}
+
+    let controlMode='default';
+    function applySettings(){controlMode=document.getElementById('controlMode').value; alert('حالت کنترل: '+controlMode);}
+
+    let ammoP1=5, ammoP2=5;
+    function startSP(){showPanel('game'); initGame('sp');}
+    function startTP(){showPanel('game'); initGame('tp');}
+
+    function initGame(mode){
+      const canvas=document.getElementById('game'); const ctx=canvas.getContext('2d');
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      let hue=0;
+      function loop(){
+        hue=(hue+2)%360;
+        ctx.fillStyle=`hsl(${hue},70%,15%)`;
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+
+        // Tank P1
+        ctx.fillStyle=`hsl(${hue},100%,50%)`;
+        ctx.fillRect(100,300,40,40);
+        ctx.fillStyle='#fff'; ctx.fillRect(140,315,30,10);
+        // Ammo bar P1
+        ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(100,280,40,8);
+        ctx.fillStyle='cyan'; ctx.fillRect(100,280,(ammoP1/5)*40,8);
+
+        // Tank P2
+        ctx.fillStyle=`hsl(${(hue+120)%360},100%,50%)`;
+        ctx.fillRect(700,300,40,40);
+        ctx.fillStyle='#fff'; ctx.fillRect(660,315,30,10);
+        // Ammo bar P2
+        ctx.fillStyle='rgba(0,0,0,0.6)'; ctx.fillRect(700,280,40,8);
+        ctx.fillStyle='magenta'; ctx.fillRect(700,280,(ammoP2/5)*40,8);
+
+        document.getElementById('ammoP1').innerText="Ammo P1: "+ammoP1;
+        document.getElementById('ammoP2').innerText="Ammo P2: "+ammoP2;
+
+        requestAnimationFrame(loop);
+      }
+      loop();
+    }
+  </script>
+</body>
+</html>
